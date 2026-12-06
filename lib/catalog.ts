@@ -1,68 +1,47 @@
 import 'server-only'
 import { cache } from 'react'
-import { cms } from '@/lib/cms'
-import type { Availability, ProductOption, StoreProduct } from '@/lib/store'
+import { getCollections } from '@/lib/db/collections'
+import type { ProductDoc } from '@/lib/db/types'
+import type { StoreProduct } from '@/lib/store'
 
-// Structural view of a CMS entry; the optional detail fields may be absent.
-type Entry = { slug: string; title: string; data: Record<string, any>; body?: unknown; content?: unknown }
+const FALLBACK_IMAGE = '/images/crochet-flowers.png'
 
-function list(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string' && item.trim() !== '') : []
-}
-
-function text(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : ''
-}
-
-function options(value: unknown): ProductOption[] {
-  if (!Array.isArray(value)) return []
-  return value.flatMap((item) => {
-    if (!item || typeof item !== 'object') return []
-    const name = text((item as { name?: unknown }).name)
-    const values = list((item as { values?: unknown }).values)
-    return name && values.length ? [{ name, values }] : []
-  })
-}
-
-function toProduct(entry: Entry): StoreProduct {
-  const data = entry.data
-  const rawAvailability = text(data.availability)
-  // Every piece on the site is described as "Made to order", so that is the default
-  // when the CMS entry does not say otherwise.
-  const availability: Availability =
-    rawAvailability === 'in-stock' || rawAvailability === 'sold-out' ? rawAvailability : 'made-to-order'
-  // The entry body is optional; read it defensively since the CMS typing may differ.
-  const body = text(entry.body ?? entry.content)
-
+/** Storefront view of a product. Prices and options come straight from MongoDB; nothing is invented. */
+export function toStoreProduct(doc: ProductDoc): StoreProduct {
+  const images = doc.images.length ? doc.images : [FALLBACK_IMAGE]
+  // A tracked in-stock piece with nothing left reads as unavailable to customers.
+  const soldOut = doc.availability === 'sold-out' || (doc.availability === 'in-stock' && doc.inventory !== null && doc.inventory <= 0)
   return {
-    id: entry.slug,
-    name: entry.title,
-    description: data.description ?? 'Handmade with love.',
-    details: body,
-    image: data.image ?? '/images/crochet-flowers.png',
-    imageAlt: data.imageAlt,
-    gallery: list(data.gallery),
-    priceInCents: data.priceInCents,
-    currency: data.currency,
-    category: data.category,
-    featured: data.featured,
-    colors: list(data.colors),
-    options: options(data.options),
-    availability,
-    productionTime: text(data.productionTime),
-    materials: list(data.materials),
-    dimensions: text(data.dimensions),
-    care: list(data.care),
+    id: doc.slug,
+    name: doc.name,
+    description: doc.description || 'Handmade with love.',
+    details: doc.details,
+    image: images[0],
+    imageAlt: doc.imageAlt || doc.name,
+    gallery: images.slice(1),
+    priceInCents: doc.priceInCents,
+    currency: doc.currency,
+    category: doc.category,
+    featured: doc.featured,
+    colors: doc.colors,
+    options: doc.options,
+    availability: soldOut ? 'sold-out' : doc.availability,
+    productionTime: doc.productionTime,
+    materials: doc.materials,
+    dimensions: doc.dimensions,
+    care: doc.care,
   }
 }
 
-/** All published products. Cached per request so layout, page and API share one CMS read. */
+/** All published products. Cached per request so layout, page and API share one read. */
 export const getCatalog = cache(async (): Promise<StoreProduct[]> => {
-  const entries = await cms.getEntries('products')
-  return (entries as Entry[]).filter((entry) => entry.data.status === 'published').map(toProduct)
+  const { products } = await getCollections()
+  const docs = await products.find({ status: 'published' }).sort({ sortOrder: 1, createdAt: -1 }).toArray()
+  return docs.map(toStoreProduct)
 })
 
 export async function getProduct(slug: string): Promise<StoreProduct | null> {
-  const catalog = await getCatalog()
-  return catalog.find((product) => product.id === slug) ?? null
+  const { products } = await getCollections()
+  const doc = await products.findOne({ slug, status: 'published' })
+  return doc ? toStoreProduct(doc) : null
 }

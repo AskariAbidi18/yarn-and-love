@@ -1,7 +1,8 @@
 // Client-safe product types and pure helpers shared by the storefront,
 // the cart and the checkout API. Do not import server-only modules here.
 
-export type Category = 'Little gifts' | 'Wear & carry' | 'Home & flowers'
+// Categories are managed in the admin (store settings), so this is a plain string.
+export type Category = string
 export type Availability = 'made-to-order' | 'in-stock' | 'sold-out'
 export type ProductOption = { name: string; values: string[] }
 export type Selections = Record<string, string>
