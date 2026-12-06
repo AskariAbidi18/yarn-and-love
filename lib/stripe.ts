@@ -1,4 +1,12 @@
 import 'server-only'
 import Stripe from 'stripe'
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
+let client: Stripe | null = null
+
+/** Lazily created so builds and tests never need Stripe credentials. */
+export function getStripe(): Stripe {
+  const key = process.env.STRIPE_SECRET_KEY
+  if (!key) throw new Error('STRIPE_SECRET_KEY is not configured')
+  client ??= new Stripe(key)
+  return client
+}
