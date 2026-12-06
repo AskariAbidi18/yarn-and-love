@@ -265,3 +265,21 @@ button { color: inherit; font: inherit; }
 @media (max-width: 420px) { .pdp-page { width: calc(100% - 32px); } }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+
+/* ---- Phase 2: custom order page and banner actions (reuses existing tokens) ---- */
+.custom-banner-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.custom-page h1 { margin: 6px 0 14px; font-size: clamp(36px, 5vw, 54px); font-weight: 400; letter-spacing: -.04em; line-height: 1.05; }
+.custom-page h1 em { color: var(--primary); }
+.custom-intro { max-width: 620px; margin: 0 0 14px; color: var(--muted-foreground); }
+.custom-form { display: grid; max-width: 720px; gap: 16px; margin-top: 22px; }
+.custom-form label { display: grid; gap: 6px; font-size: 12px; letter-spacing: .02em; color: #5c4d56; }
+.custom-form input, .custom-form textarea { width: 100%; padding: 11px 13px; border: 1px solid var(--border); border-radius: 12px; background: #fffdfa; color: var(--foreground); font: inherit; font-size: 14px; }
+.custom-form input:focus, .custom-form textarea:focus { border-color: var(--lilac); outline: none; box-shadow: 0 0 0 3px #e9dcf3; }
+.custom-form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.custom-form-hint { margin: -8px 0 0; font-size: 12px; color: var(--muted-foreground); }
+.custom-form-error { margin: 0; padding: 10px 14px; border-radius: 12px; background: #fbe9e9; color: #8a2f2f; font-size: 13px; }
+.custom-form-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.custom-form .button { justify-self: start; }
+.custom-form-done { max-width: 620px; margin-top: 22px; padding: 28px; border: 1px solid var(--border); border-radius: 18px; background: #fffdfa; }
+.custom-form-done h2 { margin: 0 0 8px; font-size: 28px; font-weight: 400; }
+@media (max-width: 700px) { .custom-form-row { grid-template-columns: 1fr; } }

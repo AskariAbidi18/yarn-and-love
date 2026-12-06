@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowRight, Heart, Plus } from 'lucide-react'
 import { useCart } from '@/components/cart-provider'
+import { useSettings } from '@/components/settings-provider'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
 import { YarnTrail } from '@/components/yarn-trail'
 import { getContactLink, contactChannelLabel } from '@/lib/site-config'
@@ -14,12 +15,13 @@ export type { StoreProduct }
 
 type Category = 'All pieces' | ProductCategory
 
-const categories: Category[] = ['All pieces', 'Little gifts', 'Wear & carry', 'Home & flowers']
-
 export function Storefront({ products }: { products: StoreProduct[] }) {
   const [activeCategory, setActiveCategory] = useState<Category>('All pieces')
   const cart = useCart()
-  const contact = getContactLink('Hello Yarn & Love, I would love to ask about a custom piece.')
+  const settings = useSettings()
+  // Categories are managed in the admin; any category still used by a product is always shown.
+  const categories: Category[] = ['All pieces', ...new Set([...settings.categories, ...products.map((product) => product.category)])]
+  const contact = getContactLink(settings, 'Hello Yarn & Love, I would love to ask about a custom piece.')
   const contactProps = contact?.external ? { target: '_blank', rel: 'noreferrer' } : {}
 
   const visibleProducts = useMemo(
@@ -102,7 +104,7 @@ export function Storefront({ products }: { products: StoreProduct[] }) {
           <div className="story-copy"><span className="eyebrow">A little about us</span><h2 className="font-serif" id="story-title">From a ball of yarn<br />to <em>your hands.</em></h2><p>Yarn & Love began with a hook, a few favourite colours, and the joy of making something someone could keep close. Mum makes every piece by hand, one stitch at a time.</p><p>Pick a piece from the shelf, or tell us what you have in mind. We&apos;ll make the yarn do its thing.</p>{contact && <a className="button button-outline" href={contact.href} {...contactProps}>Tell us your idea <ArrowRight size={16} /></a>}<div className="signature">with love, <span>Yarn & Love</span></div></div>
         </section>
 
-        <section className="custom-banner" id="custom" aria-labelledby="custom-title"><div><span className="eyebrow">Have a little idea?</span><h2 className="font-serif" id="custom-title">Let&apos;s make it <em>yours.</em></h2><p>Colours, size, a special little detail — tell us what you&apos;re imagining and Mum will bring it to life.</p>{!contact && process.env.NODE_ENV !== 'production' && <p className="dev-note">Developer note: set NEXT_PUBLIC_WHATSAPP_NUMBER or NEXT_PUBLIC_CONTACT_EMAIL to show a contact button here.</p>}</div>{contact && <a className="button button-light" href={contact.href} {...contactProps}>Get in touch {contactChannelLabel(contact)} <ArrowRight size={16} /></a>}</section>
+        <section className="custom-banner" id="custom" aria-labelledby="custom-title"><div><span className="eyebrow">Have a little idea?</span><h2 className="font-serif" id="custom-title">Let&apos;s make it <em>yours.</em></h2><p>Colours, size, a special little detail — tell us what you&apos;re imagining and Mum will bring it to life.</p>{!settings.customOrdersOpen && <p>{settings.customOrderNote || 'Custom orders are paused for now. Please check back soon.'}</p>}{!contact && !settings.customOrdersOpen && process.env.NODE_ENV !== 'production' && <p className="dev-note">Developer note: set a WhatsApp number or contact email in Admin → Settings to show a contact button here.</p>}</div><div className="custom-banner-actions">{settings.customOrdersOpen && <Link className="button button-light" href="/custom-order">Send us your idea <ArrowRight size={16} /></Link>}{contact && <a className="button button-light" href={contact.href} {...contactProps}>Get in touch {contactChannelLabel(contact)} <ArrowRight size={16} /></a>}</div></section>
       </main>
 
       <SiteFooter />

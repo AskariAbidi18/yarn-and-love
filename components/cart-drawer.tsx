@@ -5,11 +5,12 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { ArrowRight, Heart, Minus, Plus, X } from 'lucide-react'
 import { useCart } from '@/components/cart-provider'
-import { siteConfig } from '@/lib/site-config'
+import { useSettings } from '@/components/settings-provider'
 import { MAX_LINE_QUANTITY, money, selectionLabel } from '@/lib/store'
 
 export function CartDrawer() {
   const cart = useCart()
+  const settings = useSettings()
   const dialogRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const { isOpen, close } = cart
@@ -110,7 +111,7 @@ export function CartDrawer() {
                 </ul>
                 <div className="cart-footer">
                   <div className="cart-total"><span>Little bundle total</span><strong>{money(cart.total, cart.currency)}</strong></div>
-                  <p className="shipping-note">{siteConfig.shippingNote}</p>
+                  <p className="shipping-note">{settings.shippingNote}</p>
                   {cart.storageFailed && <p className="cart-warning" role="status">Your bag could not be saved on this device, so it may be empty after a refresh.</p>}
                   {cart.checkoutError && <p className="checkout-error" role="alert">{cart.checkoutError}</p>}
                   <button type="button" className="button button-primary checkout-button" onClick={cart.checkout} disabled={!cart.canCheckout || cart.checkoutBusy}>

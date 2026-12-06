@@ -98,6 +98,8 @@ export function CartProvider({
 
   // Load after mount so server and client markup match, then keep tabs in sync.
   useEffect(() => {
+    // Intentional: reading localStorage during render would cause a hydration mismatch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(readStorage())
     setReady(true)
     const onStorage = (event: StorageEvent) => {

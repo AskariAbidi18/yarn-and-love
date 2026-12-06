@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react'
 import { ProductGallery, ProductPurchase } from '@/components/product-purchase'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
 import { getProduct } from '@/lib/catalog'
+import { getSettings } from '@/lib/settings'
 import { contactChannelLabel, getContactLink } from '@/lib/site-config'
 import { availabilityLabel, money } from '@/lib/store'
 
@@ -28,17 +29,20 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProduct(slug)
   if (!product) notFound()
 
-  const contact = getContactLink(`Hello Yarn & Love, I have a question about the ${product.name}.`)
+  const settings = await getSettings()
+  const contact = getContactLink(settings, `Hello Yarn & Love, I have a question about the ${product.name}.`)
+  // A piece's own estimate wins; otherwise the store-wide estimate from Settings is shown.
+  const productionTime = product.productionTime || settings.productionEstimate
 
   // Only rows the CMS entry actually provides are shown.
   const specs: { label: string; value: React.ReactNode }[] = [
     { label: 'Availability', value: availabilityLabel[product.availability] },
   ]
-  if (product.productionTime) specs.push({ label: 'Estimated production time', value: product.productionTime })
+  if (productionTime) specs.push({ label: 'Estimated production time', value: productionTime })
   if (product.materials.length) specs.push({ label: 'Materials', value: product.materials.join(', ') })
   if (product.dimensions) specs.push({ label: 'Dimensions', value: product.dimensions })
   if (product.care.length) specs.push({ label: 'Care', value: <ul>{product.care.map((line) => <li key={line}>{line}</li>)}</ul> })
-  const missingDetails = !product.productionTime || !product.materials.length || !product.dimensions || !product.care.length
+  const missingDetails = !productionTime || !product.materials.length || !product.dimensions || !product.care.length
 
   return (
     <div className="storefront">

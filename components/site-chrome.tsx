@@ -5,14 +5,15 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Menu, ShoppingBag, X } from 'lucide-react'
 import { useCart } from '@/components/cart-provider'
-import { contactChannelLabel, getContactLink, siteConfig } from '@/lib/site-config'
+import { useSettings } from '@/components/settings-provider'
+import { contactChannelLabel, getContactLink } from '@/lib/site-config'
 
 const logoUrl = 'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-wwHjJZnvMFo42rZcNJp1Rhr454kPip.png'
 
 export function SiteHeader() {
   const { count, open } = useCart()
   const [menuOpen, setMenuOpen] = useState(false)
-  const contact = getContactLink()
+  const settings = useSettings()
 
   // Close the mobile menu with Escape, and reset it when the layout switches to desktop.
   useEffect(() => {
@@ -34,7 +35,13 @@ export function SiteHeader() {
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div className="announcement">
-        A little love, looped by loop <span aria-hidden="true">♡</span> Made by hand{siteConfig.location ? ` in ${siteConfig.location}` : ' with love'}
+        {!settings.storeOpen ? (
+          settings.storeClosedMessage || 'The shop is taking a little break. Please check back soon.'
+        ) : settings.announcement.enabled && settings.announcement.text ? (
+          settings.announcement.text
+        ) : (
+          <>A little love, looped by loop <span aria-hidden="true">♡</span> Made by hand{settings.location ? ` in ${settings.location}` : ' with love'}</>
+        )}
       </div>
       <header className="site-header">
         <Link className="brand-lockup" href="/" aria-label="Yarn & Love home">
@@ -44,8 +51,8 @@ export function SiteHeader() {
         <nav id="main-nav" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <Link href="/#shop" onClick={close}>Shop the little things</Link>
           <Link href="/#story" onClick={close}>Our little story</Link>
-          {contact ? (
-            <a href={contact.href} {...(contact.external ? { target: '_blank', rel: 'noreferrer' } : {})} onClick={close}>Custom requests</a>
+          {settings.customOrdersOpen ? (
+            <Link href="/custom-order" onClick={close}>Custom requests</Link>
           ) : (
             <Link href="/#custom" onClick={close}>Custom requests</Link>
           )}
@@ -64,7 +71,8 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
-  const contact = getContactLink()
+  const settings = useSettings()
+  const contact = getContactLink(settings)
   return (
     <footer className="site-footer">
       <Link href="/" className="footer-brand">yarn <i>&</i> love</Link>
@@ -74,6 +82,9 @@ export function SiteFooter() {
           Say hello {contactChannelLabel(contact)}
         </a>
       )}
+      {settings.social.map((link) => (
+        <a key={link.label} href={link.href} target="_blank" rel="noreferrer noopener">{link.label}</a>
+      ))}
       <span className="copyright">© {new Date().getFullYear()} Yarn & Love</span>
     </footer>
   )
