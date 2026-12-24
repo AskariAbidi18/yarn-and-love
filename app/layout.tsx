@@ -18,7 +18,7 @@ const dmSerif = DM_Serif_Display({ subsets: ['latin'], weight: '400', variable: 
 
 export const metadata: Metadata = {
   title: 'Yarn & Love — Handmade Crochet',
-  description: 'Little crochet treasures, made one loop at a time. Shop handmade pieces or ask Mum to crochet something custom, with love.',
+  description: 'Little crochet treasures, made one loop at a time. Shop handmade pieces or ask us to crochet something custom, with love.',
   generator: 'v0.app',
   icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
 }

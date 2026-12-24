@@ -51,7 +51,7 @@ export default async function CheckoutSuccess({ searchParams }: { searchParams: 
       </h1>
       <p>
         {state === 'paid'
-          ? 'Thank you for choosing handmade. Mum will be in touch to arrange the delivery details.'
+          ? 'Thank you for choosing handmade. We will be in touch to arrange the delivery details.'
           : state === 'closed'
             ? 'This checkout did not complete, so nothing was charged for it. Your bag is still saved if you would like to try again.'
             : 'We are waiting for the payment to be confirmed. This page will update by itself. If you completed checkout and this stays here, please message us and we will help.'}

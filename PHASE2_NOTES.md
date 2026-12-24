@@ -128,7 +128,7 @@ Covered: product CRUD and validation, image upload and type sniffing, admin auth
 - No emails are sent to customers (no email provider was specified). Contacting customers uses `mailto:`/`tel:`/WhatsApp links from the admin.
 - No in-app refund button or admin-user management by design; use Stripe's dashboard and `pnpm admin:create`.
 - Dates in admin are UTC. Search uses case-insensitive substring matching, which is fine for a small shop but not indexed for very large order volumes.
-- Phase 1 copy on the success page ("Mum will be in touch to arrange the delivery details") is unchanged.
+- Phase 1 copy on the success page ("We will be in touch to arrange the delivery details") is unchanged.
 
 ## 11. Files
 
